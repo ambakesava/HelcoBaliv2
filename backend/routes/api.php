@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 
 /**
@@ -64,5 +65,10 @@ Route::prefix('dashboard')->group(function () {
         Route::get('/activities', [DashboardController::class, 'activities']);
         Route::get('/settings', [DashboardController::class, 'settings']);
         Route::put('/settings', [DashboardController::class, 'updateSettings']);
+
+        // Chat staf gerai ↔ admin
+        Route::get('/chats', [ChatController::class, 'threads']);
+        Route::get('/chats/{storeId}/messages', [ChatController::class, 'messages']);
+        Route::post('/chats/{storeId}/messages', [ChatController::class, 'send']);
     });
 });

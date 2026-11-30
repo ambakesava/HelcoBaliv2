@@ -81,6 +81,10 @@ export const api = {
   shifts: (params) => fetchAll('/shifts', { sort: 'date', order: 'desc', ...params }),
   activities: (params) => fetchAll('/activities', { sort: 'date', order: 'desc', ...params }),
   settings: () => request('GET', '/settings'),
+  // chat
+  chats: () => request('GET', '/chats'),
+  chatMessages: (storeId) => request('GET', `/chats/${storeId}/messages`),
+  sendChat: (storeId, body) => request('POST', `/chats/${storeId}/messages`, { body }),
   // mutations
   createProduct: (body) => request('POST', '/products', body),
   updateProduct: (id, body) => request('PUT', `/products/${id}`, body),

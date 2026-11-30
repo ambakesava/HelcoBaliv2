@@ -44,6 +44,8 @@ tags:
     description: Stock movements (sold, return, correction).
   - name: Settings
     description: Global low-stock and expiry warning settings.
+  - name: Chat
+    description: One-to-one messages between store staff and the admin.
   - name: Docs
     description: This specification and the Swagger UI page.
 security:
@@ -953,6 +955,100 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+
+  /api/dashboard/chats:
+    get:
+      tags: [Chat]
+      operationId: listChatThreads
+      summary: List chat threads and unread count
+      description: |
+        Admin receives one thread per `Disetujui` store. Staff receive a single thread for their own store.
+        Each thread carries the last message and an unread count for the caller. `unread` is the total across threads.
+      responses:
+        '200':
+          description: Chat threads and the caller's total unread count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/dashboard/chats/{storeId}/messages:
+    get:
+      tags: [Chat]
+      operationId: listChatMessages
+      summary: List messages in a thread
+      description: |
+        Admin may read any store. Staff may only read their own store, otherwise 403.
+        Messages are ordered oldest first. Reading marks the caller's incoming messages as read.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          description: MongoDB store id.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The store and its messages, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessagesResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No store with that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Gerai tidak ditemukan.
+    post:
+      tags: [Chat]
+      operationId: sendChatMessage
+      summary: Send a message
+      description: |
+        Admin may send to any store. Staff may only send to their own store, otherwise 403.
+        The message is stored with `fromRole` equal to the caller's role and `read` false.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          description: MongoDB store id.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatSendRequest'
+      responses:
+        '201':
+          description: The created message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatSendResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No store with that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Gerai tidak ditemukan.
 
   /docs:
     get:
@@ -1924,3 +2020,83 @@ components:
       properties:
         settings:
           $ref: '#/components/schemas/SettingsWrite'
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        storeId:
+          type: string
+        senderId:
+          type: string
+        fromRole:
+          type: string
+          description: Either `admin` or `staff`.
+          example: staff
+        body:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    ChatThread:
+      type: object
+      properties:
+        storeId:
+          type: string
+        storeName:
+          type: string
+        lastMessage:
+          type: string
+          nullable: true
+        fromRole:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        unread:
+          type: integer
+    ChatThreadsResponse:
+      type: object
+      required: [threads, unread]
+      properties:
+        threads:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatThread'
+        unread:
+          type: integer
+    ChatMessagesResponse:
+      type: object
+      required: [store, messages]
+      properties:
+        store:
+          $ref: '#/components/schemas/Store'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+    ChatSendRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          maxLength: 1000
+    ChatSendResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          $ref: '#/components/schemas/ChatMessage'

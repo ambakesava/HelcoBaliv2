@@ -12,6 +12,7 @@ import {
 } from './dashboardModel';
 import { api, clearSession, getSession, loadDashboard } from './dashboardApi';
 import { dashboardLocales } from '../locales';
+import ChatWidget from '../components/ChatWidget';
 import './Dashboard.css';
 
 const NAV = [
@@ -796,6 +797,7 @@ export default function Dashboard() {
           <footer className="hb-footer">{isOrderPage ? t.footerOrder : t.footerDefault}</footer>
         </main>
       </div>
+      <ChatWidget user={currentUser} />
     </div>
     {notice && !modal && <div className="hb-toast" role="status"><span>{notice}</span><button className="hb-icon-button" type="button" aria-label="Tutup pesan" onClick={() => setNotice('')}><i className="bi bi-x-lg" aria-hidden="true" /></button></div>}
     {modal && <><div className="hb-modal-backdrop" role="presentation" /><div className="hb-modal-layer" onClick={(event) => { if (event.target === event.currentTarget) setModal(null); }}><div ref={modalRef} className="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="dialog" aria-modal="true" aria-labelledby="hb-modal-heading" tabIndex={-1}><div className="modal-content"><div className="modal-header"><h2 className="modal-title h5 mb-0" id="hb-modal-heading">{modalTitle[modal.type]}</h2><button className="hb-icon-button" type="button" aria-label="Tutup dialog" onClick={() => setModal(null)}><i className="bi bi-x-lg" aria-hidden="true" /></button></div>{notice && <div className="hb-modal-alert" role="alert">{notice}</div>}{modalBody()}{modal.type !== 'struk' && <div className="modal-footer"><button className="btn btn-outline-dark" type="button" onClick={() => setModal(null)}>{t.close}</button>{!['notifications', 'detail'].includes(modal.type) && <button className="btn hb-btn-gold" type="submit" form="hb-modal-form">{modalSubmitLabel[modal.type] || t.save}</button>}</div>}</div></div></div></>}
